@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS | SOCIAL AUDIT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #050505;
+            --glass: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --theme: #FF6B00; /* MAGMA */
+            --theme-glow: rgba(255, 107, 0, 0.3);
+            --white: #FFFFFF;
+            --gray: #888;
+            --success: #00E676;
+            --danger: #FF1744;
+            --grid-color: rgba(255, 255, 255, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            /* Cyber Grid Background */
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, #1a0a00 0%, #000 90%);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            font-family: 'Inter', sans-serif;
+            color: var(--white);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR NAV */
+        .sidebar {
+            width: 90px;
+            background: rgba(10, 10, 10, 0.8);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+            backdrop-filter: blur(20px);
+            z-index: 100;
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--gray);
+            font-size: 20px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid transparent;
+            position: relative;
+        }
+
+        .nav-icon:hover, .nav-icon.active {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--theme);
+            border-color: var(--theme);
+            box-shadow: 0 0 20px var(--theme-glow);
+            transform: scale(1.1);
+        }
+
+        /* Tooltip for nav */
+        .nav-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 70px;
+            background: var(--theme);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: 'Space Mono';
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .nav-icon:hover::after { opacity: 1; }
+
+        /* MAIN AREA */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .brand h1 { 
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 42px; 
+            text-transform: uppercase; letter-spacing: -2px; line-height: 1;
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.2);
+        }
+        .brand h1 span { color: var(--theme); }
+        .subtitle { font-family: 'Space Mono', monospace; color: var(--gray); font-size: 12px; margin-top: 5px; letter-spacing: 2px;}
+
+        .system-status {
+            display: flex; gap: 20px; align-items: center;
+        }
+        .status-pill {
+            font-family: 'Space Mono'; font-size: 10px; color: var(--theme);
+            border: 1px solid var(--theme); padding: 5px 12px; border-radius: 20px;
+            background: rgba(255,107,0,0.05);
+        }
+        .fullscreen-btn {
+            background: none; border: 1px solid var(--gray); color: var(--white);
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .fullscreen-btn:hover { border-color: var(--white); background: rgba(255,255,255,0.1); }
+
+        /* CONTENT CONTAINER (FULL HEIGHT FIX) */
+        .tab-content { 
+            display: none; 
+            flex: 1; 
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1); 
+            height: 100%;
+            overflow-y: auto;
+        }
+        .tab-content.active { display: flex; flex-direction: column; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* GRID SYSTEM */
+        .grid { 
+            display: grid; 
+            grid-template-columns: 4fr 3fr; 
+            gap: 20px; 
+            height: 100%; 
+            min-height: 0; 
+        }
+        
+        .glass-panel {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-full { flex: 1; overflow: hidden; }
+
+        h2 { 
+            font-family: 'Montserrat', sans-serif; font-size: 16px; margin-bottom: 20px; 
+            text-transform: uppercase; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center;
+        }
+        h2 i { color: var(--theme); }
+
+        /* SCENARIO SELECTOR */
+        .scenario-selector {
+            display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .scenario-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+            padding: 10px 15px; border-radius: 6px; color: #aaa; font-size: 12px;
+            cursor: pointer; transition: 0.3s; font-family: 'Space Mono'; text-transform: uppercase;
+        }
+        .scenario-btn:hover, .scenario-btn.active {
+            background: var(--theme); color: #000; border-color: var(--theme); font-weight: 700;
+        }
+
+        .active-scenario-box {
+            background: rgba(0,0,0,0.4); border-left: 4px solid var(--theme);
+            padding: 20px; margin-bottom: 30px; border-radius: 0 8px 8px 0;
+        }
+        .active-scenario-text {
+            font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 300; line-height: 1.5;
+        }
+
+        /* SLIDERS */
+        .slider-container {
+            display: flex; flex-direction: column; gap: 25px;
+            flex: 1; justify-content: center;
+        }
+
+        .slider-group { position: relative; }
+        .slider-label { 
+            display: flex; justify-content: space-between; 
+            font-family: 'Space Mono', monospace; font-size: 12px; 
+            margin-bottom: 12px; color: var(--white); font-weight: 700;
+        }
+        
+        input[type=range] {
+            width: 100%; -webkit-appearance: none; background: #222; height: 8px; border-radius: 4px; outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px; 
+            background: var(--theme); border-radius: 50%; cursor: pointer; 
+            border: 4px solid #000; box-shadow: 0 0 15px var(--theme);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+
+        /* VISUAL BATTERY / RESULT */
+        .result-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .battery-case {
+            width: 120px; height: 200px;
+            border: 4px solid var(--gray);
+            border-radius: 10px;
+            padding: 5px;
+            position: relative;
+        }
+        .battery-case::before {
+            content: ''; position: absolute; top: -12px; left: 35px; width: 40px; height: 10px; 
+            background: var(--gray); border-radius: 4px 4px 0 0;
+        }
+        
+        .battery-level {
+            width: 100%; height: 50%; /* Dynamic */
+            background: var(--theme);
+            border-radius: 4px;
+            position: absolute; bottom: 5px; left: 5px; width: calc(100% - 10px);
+            transition: 0.5s ease;
+            box-shadow: 0 0 30px var(--theme);
+        }
+
+        .verdict-text {
+            font-family: 'Montserrat', sans-serif; font-weight: 900; 
+            font-size: 32px; text-align: center; text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1); margin-top: 20px;
+        }
+
+        /* INSTRUCTION PANEL (Replacing Console) */
+        .instruction-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--theme);
+            border-radius: 8px;
+        }
+        .instruction-header {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: var(--theme);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .instruction-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .instruction-list li {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .instruction-list li strong {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* WOLF QUERY BOX */
+        .wolf-query-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed var(--gray);
+            background: rgba(0,0,0,0.6);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .wolf-query-label {
+            font-size: 10px; color: var(--theme); letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 8px; font-weight: 900;
+        }
+        .wolf-query-text {
+            font-family: 'Inter', sans-serif; font-style: italic; color: #fff; font-size: 14px;
+        }
+
+        /* GRAMMAR BUILDER */
+        .grammar-layout {
+            display: flex; flex-direction: column; justify-content: center; height: 100%; max-width: 800px; margin: 0 auto;
+        }
+        
+        .slot-machine {
+            display: flex; gap: 15px; padding: 20px; 
+            background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px solid var(--glass-border);
+            align-items: center;
+        }
+        
+        select {
+            flex: 1;
+            background: #111; 
+            border: 1px solid var(--gray); 
+            color: #fff; 
+            padding: 15px; 
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-size: 16px; 
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FF6B00%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+            transition: 0.3s;
+        }
+        
+        select option {
+            background-color: #000;
+            color: #fff;
+            padding: 10px;
+        }
+
+        select:focus { border-color: var(--theme); box-shadow: 0 0 15px var(--theme-glow); outline: none; }
+
+        .btn-check {
+            background: var(--theme); color: #000; font-family: 'Montserrat'; font-weight: 900; text-transform: uppercase;
+            padding: 20px; border: none; border-radius: 8px; cursor: pointer; width: 100%; letter-spacing: 2px;
+            transition: 0.2s; margin-top: 20px; font-size: 16px;
+        }
+        .btn-check:hover { background: #fff; box-shadow: 0 0 30px rgba(255,255,255,0.3); transform: translateY(-2px); }
+
+        .feedback-msg { 
+            font-family: 'Space Mono'; font-size: 14px; margin-top: 20px; 
+            text-align: center; min-height: 40px; padding: 10px; border-radius: 4px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--theme); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="nav-icon active" onclick="showTab('audit')" data-tooltip="ENERGY AUDIT"><i class="fa-solid fa-chart-simple"></i></div>
+        <div class="nav-icon" onclick="showTab('grammar')" data-tooltip="GRAMMAR LAB"><i class="fa-solid fa-puzzle-piece"></i></div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <div class="brand">
+                <h1>Wolf <span>Lab</span></h1>
+                <div class="subtitle">SOCIAL SOVEREIGNTY PROTOCOL // v3.0</div>
+            </div>
+            <div class="system-status">
+                <div class="status-pill"><i class="fa-solid fa-wifi"></i> ONLINE</div>
+                <button class="fullscreen-btn" onclick="toggleFullScreen()" title="Fullscreen Mode"><i class="fa-solid fa-expand"></i></button>
+            </div>
+        </header>
+
+        <!-- TAB 1: SCENARIO AUDIT -->
+        <div id="audit" class="tab-content active">
+            <div class="grid">
+                <!-- Left: Control Panel -->
+                <div class="glass-panel panel-full">
+                    <h2><i class="fa-solid fa-sliders"></i> Scenario Input</h2>
+                    
+                    <div class="scenario-selector">
+                        <div class="scenario-btn active" onclick="setScenario(0)">1. Rainy Day</div>
+                        <div class="scenario-btn" onclick="setScenario(1)">2. Work Party</div>
+                        <div class="scenario-btn" onclick="setScenario(2)">3. Wedding</div>
+                    </div>
+
+                    <div class="active-scenario-box">
+                        <div class="active-scenario-text" id="scenario-text">
+                            "It's raining. You have Netflix and pizza. A friend invites you to a bar downtown."
+                        </div>
+                    </div>
+
+                    <p style="font-size: 12px; color: #aaa; margin-bottom: 20px; font-family: 'Space Mono'; text-transform: uppercase;">
+                        How do you feel about this? Adjust:
+                    </p>
+
+                    <div class="slider-container">
+                        <div class="slider-group">
+                            <div class="slider-label"><span>Social Obligation (Duty)</span><span id="obl-val">50%</span></div>
+                            <input type="range" id="obligation" min="0" max="100" value="50" oninput="updateAudit()">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-label"><span>Personal Desire (Want)</span><span id="des-val">50%</span></div>
+                            <input type="range" id="desire" min="0" max="100" value="50" oninput="updateAudit()">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-label"><span>Energy Level (Battery)</span><span id="close-val">50%</span></div>
+                            <input type="range" id="closeness" min="0" max="100" value="50" oninput="updateAudit()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Visualization -->
+                <div class="glass-panel panel-full">
+                    <h2><i class="fa-solid fa-microchip"></i> Wolf Analysis</h2>
+                    
+                    <div class="result-container">
+                        <div class="battery-case">
+                            <div id="battery-fill" class="battery-level"></div>
+                        </div>
+                        <div id="verdict" class="verdict-text">ANALYZING...</div>
+                    </div>
+
+                    <div class="wolf-query-box">
+                        <span class="wolf-query-label">DISCUSSION PROMPT</span>
+                        <div id="wolf-query" class="wolf-query-text">
+                            "Adjust the sliders to see the recommendation."
+                        </div>
+                    </div>
+
+                    <!-- INSTRUCTIONS PANEL (REPLACES CONSOLE) -->
+                    <div class="instruction-panel">
+                        <div class="instruction-header"><i class="fa-solid fa-circle-info"></i> MISSION PROTOCOL</div>
+                        <ul class="instruction-list">
+                            <li>1. <strong>Select</strong> a scenario from the top left.</li>
+                            <li>2. <strong>Adjust</strong> the sliders based on your <em>honest</em> feelings.</li>
+                            <li>3. <strong>Observe</strong> the verdict. Is it a 'Valid No' or 'Self-Sabotage'?</li>
+                            <li>4. <strong>Discuss</strong> your result with the class.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: GRAMMAR GYM -->
+        <div id="grammar" class="tab-content">
+            <div class="glass-panel panel-full" style="justify-content: center;">
+                <div class="grammar-layout">
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <h2 style="justify-content: center; border: none; font-size: 24px;">THE REFUSAL ARCHITECT</h2>
+                        <p style="color: #aaa;">Construct a polite "NO" using the correct grammar blocks.</p>
+                    </div>
+
+                    <div class="grammar-machine">
+                        <div class="slot-machine">
+                            <select id="slot1">
+                                <option value="" disabled selected>Softener...</option>
+                                <option value="wrong">Yo,</option>
+                                <option value="correct">Although I'd love to,</option>
+                                <option value="wrong">Listen to me,</option>
+                            </select>
+
+                            <select id="slot2">
+                                <option value="" disabled selected>Modal...</option>
+                                <option value="correct">I would rather</option>
+                                <option value="wrong">I don't want to</option>
+                                <option value="wrong">I am supposed to</option>
+                            </select>
+
+                            <select id="slot3">
+                                <option value="" disabled selected>Action...</option>
+                                <option value="correct">stay home tonight.</option>
+                                <option value="wrong">leave.</option>
+                                <option value="wrong">be alone.</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-check" onclick="checkGrammar()">RUN DIAGNOSTIC</button>
+                        <div id="grammar-feedback" class="feedback-msg"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // FULLSCREEN LOGIC
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // TAB SWITCHER
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-icon').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            if(tabId === 'audit') document.querySelectorAll('.nav-icon')[0].classList.add('active');
+            if(tabId === 'grammar') document.querySelectorAll('.nav-icon')[1].classList.add('active');
+        }
+
+        // SCENARIOS
+        const scenarios = [
+            "It's raining. You have Netflix and pizza. A friend invites you to a bar downtown.",
+            "Your boss invites the team to a 'Happy Hour' at 6 PM on Friday. You are tired.",
+            "A distant cousin invites you to a destination wedding. It costs $2000 to attend."
+        ];
+
+        function setScenario(index) {
+            document.getElementById('scenario-text').innerText = `"${scenarios[index]}"`;
+            document.querySelectorAll('.scenario-btn').forEach((btn, i) => {
+                if(i === index) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            // Reset sliders for new scenario interaction
+            document.getElementById('obligation').value = 50;
+            document.getElementById('desire').value = 50;
+            document.getElementById('closeness').value = 50;
+            updateAudit();
+        }
+
+        // AUDIT LOGIC
+        function updateAudit() {
+            const obl = parseInt(document.getElementById('obligation').value);
+            const des = parseInt(document.getElementById('desire').value);
+            const energy = parseInt(document.getElementById('closeness').value);
+
+            document.getElementById('obl-val').innerText = obl + '%';
+            document.getElementById('des-val').innerText = des + '%';
+            document.getElementById('close-val').innerText = energy + '%';
+
+            const verdict = document.getElementById('verdict');
+            const battery = document.getElementById('battery-fill');
+            const query = document.getElementById('wolf-query');
+
+            // Algorithm: Desire and Energy weigh more in a healthy life
+            const score = (obl * 0.2) + (des * 1.0) + (energy * 0.8);
+            
+            let battHeight = Math.min(score / 2, 100); // Scale to 100
+            battery.style.height = battHeight + "%";
+
+            if (score > 120) {
+                verdict.innerText = "GO (ENJOY)";
+                verdict.style.color = "#2ecc71";
+                battery.style.background = "#2ecc71";
+                battery.style.boxShadow = "0 0 30px #2ecc71";
+                query.innerText = "Great! You have the energy and desire. No conflict here.";
+            } else if (score > 80) {
+                verdict.innerText = "NEGOTIATE";
+                verdict.style.color = "#f1c40f";
+                battery.style.background = "#f1c40f";
+                battery.style.boxShadow = "0 0 30px #f1c40f";
+                query.innerText = "You're on the fence. Can you go for just 1 hour? Or take a 'Rain Check'?";
+            } else {
+                verdict.innerText = "STAY HOME";
+                verdict.style.color = "#FF1744";
+                battery.style.background = "#FF1744";
+                battery.style.boxShadow = "0 0 30px #FF1744";
+                
+                if (obl > 80 && des < 20) {
+                    query.innerText = "High Obligation but Zero Desire. Why do you feel so guilty about saying no?";
+                } else if (energy < 20) {
+                    query.innerText = "Your battery is dead. Going out now would be self-sabotage.";
+                } else {
+                    query.innerText = "Trust your gut. Missing one event won't destroy your social life.";
+                }
+            }
+        }
+
+        // GRAMMAR CHECKER
+        function checkGrammar() {
+            const s1 = document.getElementById('slot1').value;
+            const s2 = document.getElementById('slot2').value;
+            const s3 = document.getElementById('slot3').value;
+            const feedback = document.getElementById('grammar-feedback');
+
+            if (s1 === 'correct' && s2 === 'correct' && s3 === 'correct') {
+                feedback.innerHTML = "<span style='color:#2ecc71; font-weight:bold; font-size:18px;'><i class='fa-solid fa-check'></i> ACCESS GRANTED: PERFECT FORM</span>";
+                feedback.style.background = "rgba(46, 204, 113, 0.1)";
+            } else {
+                feedback.innerHTML = "<span style='color:#FF1744; font-weight:bold;'><i class='fa-solid fa-triangle-exclamation'></i> ERROR: TONE TOO DIRECT OR RUDE</span>";
+                feedback.style.background = "rgba(255, 23, 68, 0.1)";
+            }
+        }
+
+        // Initialize
+        updateAudit();
+    </script>
+</body>
+</html>
